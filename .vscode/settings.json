@@ -1,0 +1,21 @@
+{
+    "sqltools.connections": [
+        {
+            "connectionTimeout": 15,
+            "mssqlOptions": {
+                "appName": "SQLTools",
+                "useUTC": true,
+                "encrypt": true,
+                "trustServerCertificate": true
+            },
+            "previewLimit": 50,
+            "server": "144.91.68.83",
+            "port": 63579,
+            "driver": "MSSQL",
+            "database": "AMSDb",
+            "username": "TigerUser",
+            "password": "VFgAPkZ5nGN1G07XP5xuh5hKRT8tKDuT8rWPQ0P59ycxFXF4s42VeVq51puJYbXXBDCNFkyPxGRUvhb4MFLAtbc95THDcC5utFCdGLnRgULu_D7=P-b4fPfrXEjW",
+            "name": "AMSDb"
+        }
+    ]
+}

@@ -1,0 +1,6 @@
+@AmsAPI_V2_HostAddress = http://localhost:5223
+
+GET {{AmsAPI_V2_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

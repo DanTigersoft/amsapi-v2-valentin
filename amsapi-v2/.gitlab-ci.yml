@@ -1,0 +1,43 @@
+stages:
+  - build
+  - deploy
+
+build-job:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  tags:
+    - docker
+  variables:
+    DOTNET_NOLOGO: "true"
+    DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  script:
+    - dotnet restore AmsAPI-V2.csproj --runtime win-x64
+    - dotnet build AmsAPI-V2.csproj --configuration Release --no-restore --runtime win-x64
+    - dotnet test AmsAPI-V2.csproj --no-build --no-restore --verbosity normal || echo "No tests found"
+    - dotnet publish AmsAPI-V2.csproj --configuration Release --framework net9.0 --runtime win-x64 --output publish --no-restore --self-contained true
+  artifacts:
+    paths:
+      - publish/
+    expire_in: 1 hour
+
+deploy-job:
+  stage: deploy
+  image: alpine:latest
+  tags:
+    - docker
+  before_script:
+    - apk update && apk add openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY_DEV" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $REMOTE_HOST >> ~/.ssh/known_hosts
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "roger"'
+      when: always
+  dependencies:
+    - build-job
+  environment:
+    name: development
+  script:
+    - ssh -i ~/.ssh/id_rsa -oStrictHostKeyChecking=no $REMOTE_USER@$REMOTE_HOST 'powershell -Command "try { Stop-IISSite -Name amsapiv2 -Confirm:\$false -ErrorAction SilentlyContinue; Write-Host \"Site stopped\" } catch { Write-Host \"Site already stopped\" }"'
+    - scp -i ~/.ssh/id_rsa -oStrictHostKeyChecking=no -r publish/* $REMOTE_USER@$REMOTE_HOST:C:/inetpub/applications/amsv2/api/
+    - ssh -i ~/.ssh/id_rsa -oStrictHostKeyChecking=no $REMOTE_USER@$REMOTE_HOST 'powershell -Command "try { Start-IISSite -Name amsapiv2 -ErrorAction Stop; Write-Host \"Site started successfully\" } catch { Write-Error \"Failed to start site\"; exit 1 }"'

@@ -1,0 +1,6 @@
+@AMSApi_HostAddress = http://localhost:5194
+
+GET {{AMSApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
